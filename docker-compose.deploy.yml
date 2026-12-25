@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:16.8-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-devops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-devops_db}
+    volumes:
+      - pgdata_prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-devops} -d ${POSTGRES_DB:-devops_db}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - prod_backend_net
+
+  backend:
+    image: ${BACKEND_IMAGE}:${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-devops}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-devops_db}
+      INSTANCE_ID: prod-backend
+      APP_VERSION: ${IMAGE_TAG}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - prod_frontend_net
+      - prod_backend_net
+
+  frontend:
+    image: ${FRONTEND_IMAGE}:${IMAGE_TAG}
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - prod_frontend_net
+
+volumes:
+  pgdata_prod:
+
+networks:
+  prod_frontend_net:
+    driver: bridge
+  prod_backend_net:
+    driver: bridge
+    internal: true

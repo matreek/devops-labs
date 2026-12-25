@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps Notes</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>DevOps Notes</h1>
+    <div class="status-bar">
+      <span id="status">БД: проверка...</span>
+      <span id="instance">Инстанс: —</span>
+      <span id="version">Версия: —</span>
+    </div>
+
+    <form id="note-form" class="card">
+      <h2>Новая заметка</h2>
+      <input id="title" type="text" placeholder="Заголовок" required />
+      <input id="text" type="text" placeholder="Текст заметки (необязательно)" />
+      <button type="submit">Сохранить</button>
+      <p id="error" class="error"></p>
+    </form>
+
+    <div class="card">
+      <div class="row">
+        <h2>Заметки в базе</h2>
+        <button id="refresh" type="button">Обновить</button>
+      </div>
+      <ul id="notes-list"></ul>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

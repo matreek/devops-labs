@@ -1,0 +1,40 @@
+name: Rollback Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: "Тег версии для отката (оставьте пустым для отката на предыдущую версию)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  rollback:
+    name: Rollback to previous working version
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4.2.2
+
+      - name: Login to GHCR
+        shell: powershell
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $env:GHCR_TOKEN | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Run rollback script and check health
+        shell: powershell
+        env:
+          PG_PASS: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          $repoLower = "${{ github.repository }}".ToLower()
+          .\scripts\rollback.ps1 `
+            -TargetTag "${{ inputs.target_tag }}" `
+            -BackendImage "ghcr.io/$repoLower-backend" `
+            -FrontendImage "ghcr.io/$repoLower-frontend" `
+            -PostgresPassword $env:PG_PASS

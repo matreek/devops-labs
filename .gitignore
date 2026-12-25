@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+lab1-nginx/certs/
+lab1-nginx/.htpasswd
+.deploy/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

@@ -1,0 +1,25 @@
+name: Bad CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+permissions: write-all
+
+jobs:
+  build_and_deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@main
+
+      - name: Login to registry
+        run: echo "ghp_FAKE_HARDCODED_TOKEN_12345" | docker login ghcr.io -u myuser --password-stdin
+
+      - name: Build and push
+        run: |
+          docker build -f backend/Dockerfile.bad -t ghcr.io/myuser/devops-backend:latest backend
+          docker push ghcr.io/myuser/devops-backend:latest
+
+      - name: Deploy
+        run: |
+          echo "Deploying with POSTGRES_PASSWORD=super_secret_password_123"
