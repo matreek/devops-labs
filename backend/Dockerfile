@@ -1,4 +1,4 @@
-FROM python:3.11.11-slim-bookworm AS builder
+FROM python:3.11.18-alpine3.25 AS builder
 
 WORKDIR /build
 
@@ -8,13 +8,11 @@ ENV PATH="/opt/venv/bin:$PATH"
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-FROM python:3.11.11-slim-bookworm AS runtime
+FROM python:3.11.18-alpine3.25 AS runtime
 
-RUN apt-get update && \
-    apt-get upgrade -y && \
-    rm -rf /var/lib/apt/lists/* && \
-    groupadd -r appuser && \
-    useradd -r -g appuser appuser
+RUN apk upgrade --no-cache && \
+    addgroup -S appuser && \
+    adduser -S -G appuser appuser
 
 WORKDIR /app
 
