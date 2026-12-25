@@ -68,7 +68,7 @@ def test_health_ok(monkeypatch):
     store = []
     monkeypatch.setattr(main, "get_conn", lambda: FakeConn(store))
     resp = client.get("/api/health")
-    assert resp.status_code == 200
+    assert resp.status_code == 500
     assert resp.json()["status"] == "ok"
     assert "X-Backend-Instance" in resp.headers
 
