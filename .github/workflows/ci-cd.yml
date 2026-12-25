@@ -130,17 +130,18 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Login to GHCR
-        shell: powershell
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          $env:GHCR_TOKEN | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Deploy versioned stack and verify via curl
         shell: powershell
         env:
           PG_PASS: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
+          $ErrorActionPreference = "Continue"
           if (-not $env:PG_PASS) {
             Write-Error "POSTGRES_PASSWORD secret is not set"
             exit 1
@@ -150,3 +151,4 @@ jobs:
             -FrontendImage "${{ needs.build-scan-push.outputs.frontend_image }}" `
             -Tag "${{ needs.build-scan-push.outputs.image_tag }}" `
             -PostgresPassword $env:PG_PASS
+          exit $LASTEXITCODE

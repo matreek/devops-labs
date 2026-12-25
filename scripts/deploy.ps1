@@ -5,6 +5,7 @@
     [Parameter(Mandatory = $true)][string]$PostgresPassword
 )
 
+$ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
