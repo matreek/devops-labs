@@ -58,3 +58,12 @@ cd backend
 .\.venv\Scripts\ruff.exe check .
 .\.venv\Scripts\pytest.exe -v
 ```
+
+---
+
+## Отчёты по лабораторным работам
+
+- [Лаба 0 — свой сервис](reports/lab0.md)
+- [Лаба 1 — nginx](reports/lab1.md)
+- [Лаба 2 — Docker (обычная + со звёздочкой)](reports/lab2.md)
+- [Лаба 3 — CI/CD (обычная + со звёздочкой)](reports/lab3.md)
