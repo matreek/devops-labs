@@ -23,8 +23,6 @@ ENV PATH="/opt/venv/bin:$PATH" \
 
 COPY --chown=appuser:appuser main.py .
 
-ENV SIMULATE_BROKEN=true
-
 USER appuser
 
 EXPOSE 8000
